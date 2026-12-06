@@ -1,6 +1,6 @@
 # Ordinateur à plusieurs
 
-**Plusieurs souris, plusieurs claviers, un seul PC.** Branche 2 à 4 souris (et autant de claviers) sur un ordinateur Windows :
+**Plusieurs souris, un seul PC.** Branche 2 à 4 souris sur un ordinateur Windows :
 chaque souris reçoit son propre curseur, et plusieurs personnes peuvent se servir du même PC en même temps.
 
 ![Les curseurs des joueurs](assets/curseurs.png)
@@ -33,37 +33,41 @@ L'exe n'est pas signé : Windows SmartScreen peut afficher « Windows a protég�
 
 ## Les claviers
 
-- Chaque clavier va avec une souris : il n'écrit **qu'à l'endroit choisi par la souris de son joueur**.
-  Si un autre joueur a cliqué dans une zone de texte, ton clavier n'y écrit pas.
-- Si ton joueur a cliqué dans une autre fenêtre, ton clavier y retourne tout seul pour écrire.
-- Le premier clavier utilisé après le clic d'un joueur lui revient. On peut changer dans le menu.
-- Avec un seul clavier, il est partagé comme d'habitude.
+Les claviers sont **partagés** : ils écrivent tous dans la dernière fenêtre cliquée.
+
+Windows ne permet pas de réserver un clavier à un joueur sans pilote spécial : mesuré sur un vrai PC,
+une touche retenue par un crochet bas niveau n'arrive jamais à Raw Input, donc on ne peut plus savoir de quel clavier
+elle venait (pour les souris, l'information arrive quand même, c'est pour ça qu'elles marchent).
+Les versions 1.1 à 1.3 essayaient quand même : dès que deux claviers servaient, la sécurité se déclenchait et coupait
+aussi le mode plusieurs souris. C'est corrigé depuis la 1.4.0.
+
+Pour qu'une 2e personne ait vraiment **son** clavier et **sa** souris, la seule solution sans pilote est une machine virtuelle
+(VirtualBox, gratuit) à qui l'on confie une souris USB et un clavier USB.
 
 ## Le menu (clic droit sur l'icône)
 
-Pour chaque joueur : **couleur**, **vitesse**, **taille du curseur dessiné** et **clavier**
-(« Choisir son clavier » puis appuyer sur une touche de ce clavier). « Tout remettre comme le curseur principal »
+Pour chaque joueur : **couleur**, **vitesse** et **taille du curseur dessiné**. « Tout remettre comme le curseur principal »
 redonne la vitesse et la taille de Windows. Il y a aussi pause, oublier les autres souris, lancer avec Windows et quitter.
 
-- **Ctrl+Alt+F12** : pause (souris et claviers redeviennent normaux) / reprise.
+- **Ctrl+Alt+F12** : pause (toutes les souris redeviennent normales) / reprise.
 - Une souris qui ne bouge pas pendant 10 minutes perd son curseur ; il revient dès qu'elle bouge.
 
 ## Sécurité
 
-L'appli ne laisse jamais une souris ou un clavier bloqués :
+L'appli ne laisse jamais une souris bloquée :
 
 - avec une seule souris, elle ne touche à rien ;
-- si une souris ou un clavier n'est pas reconnu, elle repasse en mode normal ;
+- si une souris n'est pas reconnue, elle repasse en mode normal ;
 - si Windows débranche ses crochets, elle les remet et repasse en mode normal le temps qu'il faut ;
 - devant une fenêtre « administrateur » (Gestionnaire des tâches...), elle repasse en mode normal le temps
   que cette fenêtre reste au premier plan. Pour que tout marche aussi dans ces fenêtres, lance `MultiSouris.exe` en administrateur.
 
 ## Comment ça marche
 
-- **Raw Input** indique quelle souris ou quel clavier a envoyé chaque geste. Les souris « gamer » qui se présentent
+- **Raw Input** indique quelle souris a envoyé chaque geste. Les souris « gamer » qui se présentent
   en plusieurs morceaux (`MI_00`, `MI_01`...) sont regroupées en remontant jusqu'à l'appareil USB ou Bluetooth commun.
-- Dès qu'il y a 2 joueurs, des crochets bas niveau (`WH_MOUSE_LL`, `WH_KEYBOARD_LL`) bloquent les gestes des vrais appareils.
-  L'appli renvoie elle-même ceux du joueur qui a le vrai curseur (`SendInput`) et les touches de chaque clavier vers la fenêtre de son joueur.
+- Dès qu'il y a 2 joueurs, un crochet bas niveau (`WH_MOUSE_LL`) bloque les gestes des vraies souris.
+  L'appli renvoie elle-même ceux du joueur qui a le vrai curseur (`SendInput`).
 - Trois fils : un pour les crochets (il ne fait rien d'autre, pour répondre tout de suite à Windows même avec une souris à 1000 Hz),
   un pour Raw Input, et un pour l'icône et les curseurs dessinés (fenêtres transparentes toujours au premier plan).
 

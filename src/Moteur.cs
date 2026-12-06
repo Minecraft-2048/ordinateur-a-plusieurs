@@ -830,7 +830,10 @@ namespace OrdinateurAPlusieurs
                 }
                 Journal.Ecrire(actif ? "Mode plusieurs souris." : "Mode normal" + (pause ? " (pause)." : secours != null ? " (secours : " + secours + ")." : "."));
             }
-            clavierActif = actif && claviers.Count >= 2;
+            // Les claviers restent partagés : mesuré le 06/12/2026, une vraie touche retenue par le crochet bas niveau
+            // n'arrive jamais à Raw Input, donc impossible de savoir de quel clavier elle venait. Les retenir
+            // déclenchait la sécurité « clavier non reconnu », qui coupait aussi le mode plusieurs souris.
+            clavierActif = false;
             bloquerSouris = actif;
             bloquerClavier = clavierActif;
             if (!clavierActif) clavAttente = 0;
@@ -1189,7 +1192,7 @@ namespace OrdinateurAPlusieurs
                 if (pause) return "En pause (Ctrl+Alt+F12 pour reprendre)";
                 if (secours != null) return "Mode normal : " + secours;
                 if (n < 2) return "Une seule souris : bouge une 2e souris !";
-                return n + " souris, " + claviers.Count + " clavier" + (claviers.Count > 1 ? "s" : "") + (clavierActif ? " (un par joueur)" : " (partagé)");
+                return n + " souris, " + n + " curseurs";
             }
         }
 

@@ -12,7 +12,7 @@ namespace OrdinateurAPlusieurs
     static class Programme
     {
         public const string Nom = "Ordinateur à plusieurs";
-        public const string Version = "1.3.0";
+        public const string Version = "1.4.0";
 
         [STAThread]
         static void Main(string[] args)
@@ -122,7 +122,6 @@ namespace OrdinateurAPlusieurs
             int n = j.Num;
             Color c = reglages.CouleurDe(n);
             string titre = "Joueur " + n + " : curseur " + Dessin.NomCouleur(c);
-            if (j.Clavier > 0) titre += ", clavier n°" + j.Clavier;
             if (j.Porteur) titre += "  (a le vrai curseur)";
             ToolStripMenuItem m = new ToolStripMenuItem(titre, Dessin.Echantillon(c));
 
@@ -155,15 +154,6 @@ namespace OrdinateurAPlusieurs
                 taille.DropDownItems.Add(choix);
             }
             m.DropDownItems.Add(taille);
-
-            ToolStripMenuItem clavier = new ToolStripMenuItem("Clavier");
-            ToolStripMenuItem info = new ToolStripMenuItem(j.AttendClavier ? "En attente : appuie sur une touche du clavier de ce joueur"
-                : j.Clavier > 0 ? "Clavier n°" + j.Clavier : "Pas de clavier (le premier clavier utilisé après un clic lui revient)");
-            info.Enabled = false;
-            clavier.DropDownItems.Add(info);
-            clavier.DropDownItems.Add(new ToolStripMenuItem("Choisir son clavier : appuyer sur une de ses touches", null, delegate { moteur.ChoisirClavier(n); }));
-            if (j.Clavier > 0) clavier.DropDownItems.Add(new ToolStripMenuItem("Enlever le clavier", null, delegate { moteur.EnleverClavier(n); }));
-            m.DropDownItems.Add(clavier);
 
             m.DropDownItems.Add(new ToolStripSeparator());
             m.DropDownItems.Add(new ToolStripMenuItem("Tout remettre comme le curseur principal", null, delegate { reglages.Remettre(n); Applique(); }));
@@ -202,16 +192,15 @@ namespace OrdinateurAPlusieurs
         void Aide()
         {
             MessageBox.Show(
-                "Branche jusqu'à 4 souris et 4 claviers. Dès qu'une souris bouge, elle reçoit son curseur de couleur, " +
+                "Branche jusqu'à 4 souris. Dès qu'une souris bouge, elle reçoit son curseur de couleur, " +
                 "avec son numéro de joueur.\n\n" +
                 "Le vrai curseur de Windows va au joueur qui bouge : c'est lui qui voit les boutons s'allumer au survol " +
                 "(la croix rouge des fenêtres...). Dès qu'il s'arrête un instant, ou qu'un autre joueur clique, le vrai curseur passe chez l'autre.\n\n" +
-                "Claviers : chaque clavier va avec une souris. Un clavier n'écrit qu'à l'endroit choisi par la souris de son joueur : " +
-                "si un autre joueur a cliqué dans une zone de texte, ton clavier n'y écrit pas. " +
-                "Le premier clavier utilisé après le clic d'un joueur lui revient (on peut changer dans le menu).\n\n" +
-                "Clic droit sur l'icône : couleur, vitesse, taille et clavier de chaque joueur. " +
+                "Les claviers sont partagés : ils écrivent tous dans la dernière fenêtre cliquée. Windows ne permet pas " +
+                "de réserver un clavier à un joueur (sans pilote spécial, une touche retenue perd l'information « de quel clavier vient-elle »).\n\n" +
+                "Clic droit sur l'icône : couleur, vitesse et taille du curseur de chaque joueur. " +
                 "Au départ, chaque curseur a la vitesse et la taille du curseur de Windows.\n\n" +
-                "Ctrl+Alt+F12 : pause (souris et claviers redeviennent normaux).\n" +
+                "Ctrl+Alt+F12 : pause (toutes les souris redeviennent normales).\n" +
                 "Une souris qui ne bouge pas pendant 10 minutes perd son curseur ; il revient dès qu'elle bouge.\n\n" +
                 "Version " + Programme.Version,
                 Programme.Nom, MessageBoxButtons.OK, MessageBoxIcon.Information);
